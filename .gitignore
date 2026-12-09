@@ -12,6 +12,10 @@ out-tsc
 node_modules
 
 # IDEs and editors
+# Replit
+.cache/
+.local/
+.env
 /.idea
 .project
 .classpath
@@ -47,3 +51,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+.env.*
+!.env.example
+

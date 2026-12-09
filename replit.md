@@ -17,26 +17,26 @@ The project is a pnpm monorepo with managed artifact workflows:
 
 Required runtime configuration:
 
-- `DATABASE_URL` — Replit PostgreSQL connection string
-- `SESSION_SECRET` — available in the Replit environment; used as a JWT fallback when `JWT_SECRET` is not set
+- `DATABASE_URL` — PostgreSQL connection string
+- `SESSION_SECRET` — JWT fallback signing secret when `JWT_SECRET` is not set
 - `JWT_SECRET` — recommended production JWT signing secret
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — required only by the Spring Boot Cloudinary upload implementation
 
-The managed workflows provide their own `PORT` and artifact routing configuration. Do not hardcode localhost URLs or replace the managed workflows with duplicate processes.
+Configure `PORT`, `DATABASE_URL`, `SESSION_SECRET`, and `JWT_SECRET` in your environment before starting the application. Do not hardcode localhost URLs or credentials.
 
 ## Stack
 
 - Frontend: React 19, Vite, TypeScript, Tailwind CSS, React Router, TanStack React Query, Axios
 - Runtime API: Node.js, Express 5, PostgreSQL `pg`, bcryptjs, JWT, Pino
 - Production backend deliverable: Java Spring Boot, Spring Security, JWT, Hibernate/JPA, Cloudinary
-- Database: Replit PostgreSQL at runtime; the Spring project remains straightforward to migrate to MySQL by swapping its JDBC configuration and driver
+- Database: PostgreSQL at runtime; the Spring project remains straightforward to migrate to MySQL by swapping its JDBC configuration and driver
 - API contract: `lib/api-spec/openapi.yaml`
 - Generated clients: `lib/api-client-react/` and `lib/api-zod/`
 
 ## Where Things Live
 
 - `artifacts/campus-placement/` — React/Vite user interface
-- `artifacts/api-server/` — database-backed Node API used by the Replit runtime
+- `artifacts/api-server/` — database-backed Node API used by the runtime
 - `backend/` — Spring Boot production backend deliverable
 - `lib/api-spec/openapi.yaml` — source of truth for endpoint and DTO shapes
 - `lib/api-client-react/` — generated React Query/fetch client
@@ -45,23 +45,15 @@ The managed workflows provide their own `PORT` and artifact routing configuratio
 
 ## Architecture Decisions
 
-- PostgreSQL is the Replit runtime database. The Spring service keeps MySQL-compatible deployment guidance, but the development/runtime environment uses the provisioned Replit PostgreSQL database.
-- The Node API mirrors the Spring entity schema with parameterized SQL so the frontend can run immediately in Replit without starting a JVM service.
+- PostgreSQL is the runtime database. The Spring service keeps MySQL-compatible deployment guidance, but the development/runtime environment uses a locally provisioned PostgreSQL database.
+- The Node API mirrors the Spring entity schema with parameterized SQL so the frontend can run immediately without starting a JVM service.
 - The OpenAPI document is the contract source; generated fetch hooks are configured with an explicit JWT token getter because Axios defaults do not automatically apply to fetch-based generated clients.
 - Upload routes currently accept stored URL updates. Cloudinary upload orchestration remains available in the Spring backend and should be enabled when Cloudinary credentials are configured.
 - No AI features are included.
 
 ## Demo Accounts
 
-All seeded demo accounts use:
-
-- Password: `Admin@123`
-
-Accounts:
-
-- Student: `student@campus.edu`
-- Placement Officer: `admin@campus.edu`
-- Recruiter: `recruiter@techcorp.example.com`
+Demo accounts are not pre-seeded. Create accounts through the registration pages and use strong, unique passwords. Do not hardcode credentials in the repository.
 
 ## Product Capabilities
 
@@ -74,7 +66,7 @@ Accounts:
 
 ## Gotchas
 
-- The frontend and API are separate artifacts. Start both managed workflows for authenticated dashboard flows.
+- The frontend and API are separate artifacts. Start both the frontend and the API server for authenticated dashboard flows.
 - The API is mounted under `/api`; the frontend generated client already uses that base path.
 - Calendar-only database values are returned as date strings by PostgreSQL. Avoid converting them through local-time `Date` objects when preserving a placement-drive day.
 - If the API contract changes, regenerate both the React client and Zod package before changing frontend consumers.
@@ -84,7 +76,7 @@ Accounts:
 
 - Build a production-ready Semester 7 major-project system.
 - Keep student, placement officer/admin, and recruiter roles.
-- Use PostgreSQL as the Replit runtime substitute for MySQL.
+- Use PostgreSQL as the runtime database.
 - Do not add AI features.
 
 ## Pointers
